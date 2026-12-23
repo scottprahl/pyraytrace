@@ -5,3 +5,4 @@ include CHANGELOG.txt
 #include CITATION.cff
 
 exclude pyraytrace/jupyter_lite_config.json
+include tests/*.py
