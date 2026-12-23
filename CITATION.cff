@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+type: software
+message: If you use this software, please cite it as below.
+title: 'pyraytrace: Simple paraxial and three-dimensional ray tracing for learning optics'
+version: 0.2.0
+date-released: '2026-12-23'
+repository-code: https://github.com/scottprahl/pyraytrace
+license: MIT
+authors:
+- family-names: Prahl
+  given-names: Scott
+  orcid: https://orcid.org/0000-0003-1468-6851
+  email: scott.prahl@oit.edu
+abstract: pyraytrace traces paraxial rays through lenses, mirrors, and apertures, and exact rays
+  through planes, spheres, prisms, and lenses.
+keywords:
+- ray tracing
+- optics
+- paraxial

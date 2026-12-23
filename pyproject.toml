@@ -1,37 +1,37 @@
 [build-system]
-requires = ["setuptools>=77", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 packages = ["pyraytrace"]
 
-[tool.setuptools.dynamic]
-version = { attr = "pyraytrace.__version__" }
-
 [tool.setuptools.package-data]
 pyraytrace = ["jupyter_lite_config.json"]
+
+[tool.setuptools.dynamic]
+version = {attr = "pyraytrace.__version__"}
 
 [project]
 name = "pyraytrace"
 authors = [
     { name = "Scott Prahl", email = "scott.prahl@oit.edu" }
 ]
-description = "Basic set of routines for propagating rays"
-keywords = ["ray", "trace", "optics"]
+description = "Simple paraxial and three-dimensional ray tracing for learning optics"
+keywords = ["ray tracing", "optics", "paraxial", "lens", "prism", "mirror", "ABCD matrix"]
 readme = "README.rst"
 license = "MIT"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Physics",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
-    "Topic :: Scientific/Engineering :: Physics",
+    "Programming Language :: Python :: 3.15",
 ]
 dynamic = ["version"]
 dependencies = [
@@ -43,34 +43,29 @@ dependencies = [
 docs = [
   "Sphinx>=8.1.3",
   "nbsphinx>=0.9.7",
-  "ipython",
   "sphinx_automodapi",
   "sphinx_rtd_theme",
+  "ipython",
 ]
 
 dev = [
-  # Testing
   "pytest",
-  "imageio",
-  "requests",
-
-  # Lint / QA
+  "pytest-cov",
+  "pytest-xdist",
+  "physverify>=0.11",  # tests/test_physverify.py, run locally by make physverify
   "ruff",
   "yamllint",
-  "rstcheck[sphinx,toml]",
+  "rstcheck[toml,sphinx]",
   "pylint",
   "pyroma",
   "black[jupyter]",
-
-  # Release / packaging checks
   "build",
   "check-manifest",
-  "libarchive-c",
   "pyyaml",
+  "twine",
   "setuptools",
-
-  # Notebooks (local JupyterLab workflows)
   "jupyterlab",
+  "nbclient",
   "nbconvert",
   "nbformat",
 ]
@@ -82,12 +77,14 @@ lite = [
 
 [project.urls]
 Homepage = "https://github.com/scottprahl/pyraytrace"
+Documentation = "https://pyraytrace.readthedocs.io"
 Source = "https://github.com/scottprahl/pyraytrace"
 Tracker = "https://github.com/scottprahl/pyraytrace/issues"
+Changelog = "https://github.com/scottprahl/pyraytrace/blob/main/CHANGELOG.rst"
 
 [tool.black]
 line-length = 120
-target-version = ["py310", "py311", "py312", "py313", "py314"]
+target-version = ["py311", "py312", "py313", "py314", "py315"]
 
 [tool.pylint]
 disable = [
@@ -100,17 +97,24 @@ max-line-length = 120
 [tool.ruff]
 line-length = 120
 exclude = ["docs", ".venv"]
+lint.select = ["D", "E", "F", "W"]
+lint.ignore = ["D200", "D212", "F403"]
+lint.pydocstyle.convention = "google"
 
-[tool.ruff.lint]
-select = ["D", "E", "F", "W"]
-ignore = ["D200", "D212", "F403"]
-pydocstyle.convention = "google"
+[tool.coverage.run]
+source = ["pyraytrace"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
 
 [tool.check-manifest]
 ignore = [
   ".readthedocs.yaml",
   "Makefile",
+  "common.mk",
   "pyraytrace/jupyter_lite_config.json",
   "docs/*",
   "docs/**/*",
+  "release.txt",
 ]

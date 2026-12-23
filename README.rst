@@ -1,98 +1,152 @@
-.. |pypi| image:: https://img.shields.io/pypi/v/pyraytrace?color=68CA66
+.. |test-badge| image:: https://github.com/scottprahl/pyraytrace/actions/workflows/test.yaml/badge.svg
+   :target: https://github.com/scottprahl/pyraytrace/actions/workflows/test.yaml
+   :alt: Testing
+
+.. |coverage-badge| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/scottprahl/pyraytrace/badges/coverage.json
+   :target: https://github.com/scottprahl/pyraytrace/actions/workflows/test.yaml
+   :alt: Coverage
+
+.. |pypi-badge| image:: https://img.shields.io/pypi/v/pyraytrace?color=4c1
    :target: https://pypi.org/project/pyraytrace/
    :alt: PyPI
 
-.. |github| image:: https://img.shields.io/github/v/tag/scottprahl/pyraytrace?label=github&color=68CA66
-   :target: https://github.com/scottprahl/pyraytrace
-   :alt: GitHub
+.. |pyversions-badge| image:: https://img.shields.io/pypi/pyversions/pyraytrace?color=4c1
+   :target: https://pypi.org/project/pyraytrace/
+   :alt: Python versions
 
-.. |license| image:: https://img.shields.io/github/license/scottprahl/pyraytrace?color=68CA66
-   :target: https://github.com/scottprahl/pyraytrace/blob/main/LICENSE.txt
-   :alt: License
+.. |conda-badge| image:: https://img.shields.io/conda/vn/conda-forge/pyraytrace?label=conda&color=4c1
+   :target: https://github.com/conda-forge/pyraytrace-feedstock
+   :alt: Conda
 
-.. |test| image:: https://github.com/scottprahl/pyraytrace/actions/workflows/test.yaml/badge.svg
-   :target: https://github.com/scottprahl/pyraytrace/actions/workflows/test.yaml
-   :alt: Tests
-
-.. |docs| image:: https://readthedocs.org/projects/pyraytrace/badge/?version=latest&color=68CA66
-   :target: https://pyraytrace.readthedocs.io
-   :alt: Docs
-
-.. |downloads| image:: https://img.shields.io/pypi/dm/pyraytrace?color=68CA66
+.. |downloads-badge| image:: https://img.shields.io/pypi/dm/pyraytrace?color=4c1
    :target: https://pypi.org/project/pyraytrace/
    :alt: Downloads
 
-.. |lite| image:: https://img.shields.io/badge/try-JupyterLite-68CA66.svg
+.. |license-badge| image:: https://img.shields.io/github/license/scottprahl/pyraytrace?color=4c1
+   :target: https://github.com/scottprahl/pyraytrace/blob/main/LICENSE.txt
+   :alt: License
+
+.. |readthedocs-badge| image:: https://readthedocs.org/projects/pyraytrace/badge
+   :target: https://pyraytrace.readthedocs.io
+   :alt: Docs
+
+.. |doi-badge| image:: https://img.shields.io/badge/DOI-not%20assigned-4c1
+   :target: https://github.com/scottprahl/pyraytrace/blob/main/CITATION.cff
+   :alt: DOI
+
+.. |lite-badge| image:: https://img.shields.io/badge/try-JupyterLite-4c1.svg
    :target: https://scottprahl.github.io/pyraytrace/
    :alt: Try JupyterLite
+
 
 pyraytrace
 ==========
 
-|pypi| |github| |license| |test| |docs| |downloads|
+=================  =====================================================================
+**Testing**        |test-badge| |coverage-badge|
+**Package**        |pypi-badge| |conda-badge| |pyversions-badge| |downloads-badge|
+**Documentation**  |readthedocs-badge| |doi-badge| |license-badge|
+**Explore**        |lite-badge|
+=================  =====================================================================
 
-|lite|
+``pyraytrace`` traces rays through simple optical systems.  It is meant for learning optics, so the
+code is short and there are no lens catalogs or optimization.  It has two independent parts:
 
-``pyraytrace`` is a very simple start at Python ray tracing for thin lenses and
-basic optical elements. It is intentionally lightweight and educational, with a
-focus on clear code and notebook-friendly examples instead of exhaustive optical
-modeling.
+* ``pyraytrace.pyparaxial`` traces paraxial rays in two dimensions with ABCD matrices.  There are
+  thin lenses, mirrors, apertures, and planes.
+* ``pyraytrace.pyraytrace`` traces exact rays in three dimensions using Snell's law.  There are
+  planes, spheres, prisms, lenses with two spherical surfaces, and ideal thin lenses.
 
-Status
-------
+Paraxial rays
+-------------
 
-* Early-stage project.
-* API is still evolving.
-* Best suited for learning and simple experiments.
+An object 50 mm in front of a lens with a focal length of 35 mm has an image 117 mm behind it:
 
-Features
---------
+.. code-block:: python
 
-* 2D paraxial ray tracing tools based on ABCD matrices.
-* Simple 3D geometric ray/object primitives (planes, spheres, prisms, lenses).
-* Example notebook in ``docs/``.
-* Sphinx docs and JupyterLite support.
+    import matplotlib.pyplot as plt
+    from pyraytrace.pyparaxial import Object, ParaxialSystem, Plane, Ray, ThinLens
+
+    system = ParaxialSystem()
+    system.append(Object(z=0, h=4))
+    system.append(ThinLens(z=50, f=35, h=12))
+    system.append(Plane(z=50 + 116.7, h=12))
+    system.draw()
+
+    ray = Ray()
+    for y in (-8, 0, 4, 8):
+        ray.aim(z0=0, y0=4, z1=50, y1=y)
+        system.draw_ray_through_system(ray, color="tab:blue")
+
+    plt.xlabel("z (mm)")
+    plt.ylabel("y (mm)")
+    plt.show()
+
+.. image:: docs/images/paraxial.png
+   :alt: Paraxial rays through a thin lens
+
+Exact rays
+----------
+
+Rays are moved from one surface to the next.  The rays near the edge of this ball lens cross the
+axis before the others, which is spherical aberration:
+
+.. code-block:: python
+
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from pyraytrace.pyraytrace import Plane, Ray, Sphere
+
+    ball = Sphere(xyz=(0, 0, 0), R=10, n=1.5)
+    screen = Plane(xyz=(0, 0, 20), uvw=(0, 0, 1))
+
+    for y in np.linspace(-7, 7, 9):
+        ray = Ray(xyz=(0, y, -15), uvw=(0, 0, 1))
+        ray.move(ball.distance(ray), draw_zy=True)
+        ray.uvw = ball.refract(ray, outside=True)
+        ray.move(ball.distance(ray), draw_zy=True)
+        ray.uvw = ball.refract(ray, outside=False)
+        ray.move(screen.distance(ray), draw_zy=True)
+
+    ball.draw_zy()
+    plt.gca().set_aspect("equal")
+    plt.xlabel("z (mm)")
+    plt.ylabel("y (mm)")
+    plt.show()
+
+.. image:: docs/images/ball_lens.png
+   :alt: Exact rays through a ball lens
+
+Both parts have a ``Ray``, a ``Plane``, and a ``ThinLens``.  The ones in ``pyraytrace`` itself are
+paraxial, so import from ``pyraytrace.pyraytrace`` for exact rays.
 
 Installation
 ------------
 
-Install from PyPI::
+``pyraytrace`` needs Python 3.11 or later.  Until it is on PyPI, install it from GitHub::
 
-   pip install pyraytrace
+    pip install git+https://github.com/scottprahl/pyraytrace.git
 
-Quick Example
--------------
+Citation
+--------
 
-.. code-block:: python
+If you use ``pyraytrace`` in academic or technical work, please cite:
 
-   import matplotlib.pyplot as plt
-   from pyraytrace.pyparaxial import Object, ParaxialSystem, Plane, Ray, ThinLens
+Prahl, S. (2026). *pyraytrace: Simple paraxial and three-dimensional ray tracing for learning optics*
+(Version 0.2.0) [Computer software]. https://github.com/scottprahl/pyraytrace
 
-   system = ParaxialSystem()
-   system.append(Object(z=0, h=4))
-   system.append(ThinLens(z=25, f=35, h=6))
-   system.append(Plane(z=65, h=8))
+BibTeX
+^^^^^^
 
-   ray = Ray(y=2, nu=0.0)
-   ray.aim(z0=0, y0=2, z1=25, y1=0)
+.. code-block:: bibtex
 
-   system.draw()
-   system.draw_ray_through_system(ray, color="tab:blue")
-   plt.xlabel("z")
-   plt.ylabel("y")
-   plt.show()
-
-Documentation
--------------
-
-* Read the docs: https://pyraytrace.readthedocs.io
-
-
-Contributing
-------------
-
-Issues and pull requests are welcome at:
-https://github.com/scottprahl/pyraytrace/issues
+   @software{pyraytrace_prahl_2026,
+     author  = {Scott Prahl},
+     title   = {{pyraytrace}: Simple paraxial and three-dimensional ray tracing for learning optics},
+     year    = {2026},
+     version = {0.2.0},
+     url     = {https://github.com/scottprahl/pyraytrace}
+   }
 
 License
 -------

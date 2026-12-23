@@ -38,35 +38,35 @@ class Plane:
         b = "[%f,%f,%f]" % (self.uvw[0], self.uvw[1], self.uvw[2])
         return "Plane(" + a + ", " + b + ")"
 
-    def draw_zy(self, ymin=0, ymax=1, zmin=0, zmax=1):
+    def draw_zy(self, ymin=0, ymax=1, zmin=None, zmax=None):
         """Draw the plane segment in the ``z-y`` view.
 
         Args:
             ymin: Minimum y value of the view window.
             ymax: Maximum y value of the view window.
-            zmin: Minimum z value of the view window.
-            zmax: Maximum z value of the view window.
+            zmin: Minimum z value of the view window.  None is no limit, or 0 for a
+                plane that is parallel to the z axis.
+            zmax: Maximum z value of the view window.  None is no limit, or 1 for a
+                plane that is parallel to the z axis.
         """
-        if self.uvw[2] != 0:
-            ymn = ymin
-            ymx = ymax
-            zmn = -(self.D + self.uvw[1] * ymin) / self.uvw[2]
-            zmx = -(self.D + self.uvw[1] * ymax) / self.uvw[2]
-            zmn = max(zmin, zmn)
-            zmx = min(zmax, zmx)
-            print("   zy=(%.2f,%.2f), zy=(%.2f,%.2f)" % (zmn, ymn, zmx, ymx))
-            plt.plot([zmn, zmx], [ymn, ymx], "k")
-            return
+        _, v, w = self.uvw
+        z_low = -np.inf if zmin is None else zmin
+        z_high = np.inf if zmax is None else zmax
 
-        if self.uvw[1] != 0:
-            ymn = -(self.D + self.uvw[2] * zmin) / self.uvw[1]
-            ymx = -(self.D + self.uvw[2] * zmax) / self.uvw[1]
-            ymn = max(ymn, ymin)
-            ymx = min(ymx, ymax)
-            zmn = zmin
-            zmx = zmax
-            print("   zy=(%.2f,%.2f), zy=(%.2f,%.2f)" % (zmn, ymn, zmx, ymx))
-            plt.plot([zmn, zmx], [ymn, ymx], "k")
+        if w == 0:
+            if v == 0 or not ymin <= -self.D / v <= ymax:
+                return
+            y = np.full(2, -self.D / v)
+            z = np.array([0 if zmin is None else zmin, 1 if zmax is None else zmax])
+        else:
+            y = np.array([ymin, ymax], dtype=float)
+            if v != 0:
+                limits = np.sort([-(self.D + w * z_low) / v, -(self.D + w * z_high) / v])
+                y = np.array([max(ymin, limits[0]), min(ymax, limits[1])])
+            z = -(self.D + v * y) / w
+            if y[0] >= y[1] or min(z) < z_low - 1e-9 or max(z) > z_high + 1e-9:
+                return
+        plt.plot(z, y, "k")
 
     def distance(self, ray):
         """Return the signed intersection distance from a ray to the plane.
@@ -150,7 +150,7 @@ def refract(uvw, normal, ni, nt):
 
     Args:
         uvw: Incoming unit direction vector.
-        normal: Surface normal at the interaction point.
+        normal: Unit normal of the surface at the interaction point, in either direction.
         ni: Incident refractive index.
         nt: Transmitted refractive index.
 
@@ -160,18 +160,15 @@ def refract(uvw, normal, ni, nt):
     """
     cosine = np.dot(normal, uvw)
     if cosine < 0:
-        cosine *= -1
-        normal *= -1
+        cosine = -cosine
+        normal = -normal
 
-    refractive_index = nt / ni
-    a = refractive_index * cosine
-    b = refractive_index**2 - 1
-    disc = a**2 - b
+    ratio = ni / nt
+    disc = 1 - ratio**2 * (1 - cosine**2)
     if disc < 0:  # reflected
         out = uvw - 2 * cosine * normal
     else:
-        g = -a + np.sqrt(disc)
-        out = refractive_index * uvw + g * normal
+        out = ratio * uvw + (np.sqrt(disc) - ratio * cosine) * normal
 
     return out
 
@@ -206,15 +203,17 @@ class Sphere:
         """Draw the sphere cross-section in the ``z-y`` plane.
 
         Args:
-            ymax: Maximum y value to draw.
+            ymax: Draw only the part between ``-ymax`` and ``ymax``.
             side: Which side to draw: ``"left"``, ``"right"``, or ``"both"``.
         """
-        RR = np.sqrt(self.radius**2 - self.xyz[0] ** 2)
-        yy = min(ymax, RR)
-        y = np.linspace(-yy, yy, 50)
-        r = RR**2 - (y - self.xyz[1]) ** 2
-        np.place(r, r < 0, 0)
-        z = np.sqrt(r)
+        squared = self.radius**2 - self.xyz[0] ** 2
+        if squared <= 0:
+            return
+        RR = np.sqrt(squared)
+        limits = np.clip((np.array([-ymax, ymax]) - self.xyz[1]) / RR, -1, 1)
+        angle = np.linspace(*np.arcsin(limits), 50)
+        y = self.xyz[1] + RR * np.sin(angle)
+        z = RR * np.cos(angle)
         if side in ("both", "right"):
             plt.plot(z + self.xyz[2], y, "k")
         if side in ("both", "left"):
@@ -284,7 +283,7 @@ class Prism:
         """Initialize a prism.
 
         Args:
-            A: Plane for the first side.
+            A: Plane for the first side.  The normal of each side points out of the prism.
             B: Plane for the second side.
             C: Plane for the third side.
             n: Refractive index inside the prism.
@@ -300,9 +299,9 @@ class Prism:
 
     def __repr__(self):
         """Return an unambiguous representation for debugging."""
-        return self.A.__repl__() + self.B.__repl__() + self.C.__repl__()
+        return "Prism(%r, %r, %r, %f)" % (self.A, self.B, self.C, self.n)
 
-    def draw_zy(self, ymin=0, ymax=1, zmin=0, zmax=1):
+    def draw_zy(self, ymin=0, ymax=1, zmin=None, zmax=None):
         """Draw prism faces in the ``z-y`` view.
 
         Args:
@@ -322,7 +321,10 @@ class Prism:
             point: Candidate point on a prism face.
 
         Returns:
-            Unit normal of the matching face, or a zero vector if unmatched.
+            Unit normal of the matching face.
+
+        Raises:
+            ValueError: If the point is not on any face.
         """
         if self.A.is_in_plane(point):
             return self.A.uvw
@@ -331,8 +333,7 @@ class Prism:
         if self.C.is_in_plane(point):
             return self.C.uvw
 
-        # need to fail here
-        return np.array([0, 0, 0])
+        raise ValueError("%s is not on a face of the prism" % point)
 
     def distance(self, ray):
         """Return the nearest positive distance from a ray to a prism face.
@@ -341,14 +342,18 @@ class Prism:
             ray: Ray to intersect with prism faces.
 
         Returns:
-            Nearest positive face distance.
+            Distance to the nearest face in front of the ray, or ``np.inf`` if the ray
+            misses the prism.
         """
-        d1 = self.A.distance(ray)
-        d2 = self.B.distance(ray)
-        d3 = self.C.distance(ray)
-        dd = np.array([d1, d2, d3])
-        np.place(dd, dd <= 1e-6, 999)
-        return min(dd)
+        faces = [self.A, self.B, self.C]
+        nearest = np.inf
+        for face in faces:
+            d = face.distance(ray)
+            if 1e-6 < d < nearest:
+                point = ray.xyz + d * ray.uvw
+                if all(np.dot(point, other.uvw) + other.D < 1e-6 for other in faces if other is not face):
+                    nearest = d
+        return nearest
 
     def refract(self, ray, outside):
         """Compute the refracted ray direction at a prism face.
@@ -373,9 +378,9 @@ class Lens:
         """Initialize a lens.
 
         Args:
-            surface1: First lens surface.
-            surface2: Second lens surface.
-            refractive_index: Lens refractive index.
+            surface1: Sphere for the first surface.
+            surface2: Sphere for the second surface.
+            refractive_index: Lens refractive index, which is used instead of that of the spheres.
             thickness: Physical lens thickness.
         """
         self.surface1 = surface1
@@ -424,14 +429,18 @@ class Lens:
             Refracted (or reflected) direction vector.
         """
         if which_surface == 1:
-            return self.surface1.refract(ray, 1 / self.refractive_index)
+            return refract(ray.uvw, self.surface1.unit_normal_at(ray.xyz), 1, self.refractive_index)
 
-        return self.surface2.refract(ray, self.refractive_index)
+        return refract(ray.uvw, self.surface2.unit_normal_at(ray.xyz), self.refractive_index, 1)
 
-    def draw_zy(self):
-        """Draw the lens surfaces in the ``z-y`` plane."""
-        self.surface1.draw_zy(side="left")
-        self.surface2.draw_zy(side="right")
+    def draw_zy(self, ymax=np.inf):
+        """Draw the lens surfaces in the ``z-y`` plane.
+
+        Args:
+            ymax: Half of the height of the lens.
+        """
+        self.surface1.draw_zy(ymax=ymax, side="left")
+        self.surface2.draw_zy(ymax=ymax, side="right")
 
 
 class ThinLens:
@@ -442,23 +451,23 @@ class ThinLens:
 
         Args:
             focal_length: Lens focal length.
-            vertex: Axial location of the lens plane.
+            vertex: Center of the lens, or only its z value if it is on the axis.
             diameter: Lens diameter used for drawing.
         """
         self.f = focal_length
-        self.vertex = vertex
+        self.vertex = np.array([0, 0, vertex] if np.isscalar(vertex) else vertex, dtype=float)
         self.diameter = diameter
 
     def __str__(self):
         """Return a compact human-readable representation."""
         a = "focal length = %f" % self.f
-        b = "vertex = %f" % self.vertex
+        b = "vertex = [%f,%f,%f]" % tuple(self.vertex)
         c = "diameter = %f" % self.diameter
         return a + "\n" + b + "\n" + c
 
     def __repr__(self):
         """Return an unambiguous representation for debugging."""
-        return "ThinLens(%f, %f, diameter=%f)" % (self.f, self.vertex, self.diameter)
+        return "ThinLens(%f, [%f,%f,%f], diameter=%f)" % (self.f, *self.vertex, self.diameter)
 
     def distance(self, ray):
         """Return distance from a ray origin to the thin lens plane.
@@ -470,7 +479,7 @@ class ThinLens:
             Distance to the lens plane, or ``np.inf`` when parallel.
         """
         z0 = ray.xyz[2]
-        z1 = self.vertex
+        z1 = self.vertex[2]
         w = ray.uvw[2]
 
         if w == 0:
@@ -478,19 +487,21 @@ class ThinLens:
         return (z1 - z0) / w
 
     def refract(self, ray):
-        """Compute a simplified refraction factor for the thin lens model.
+        """Compute the direction of the ray after the lens.
+
+        All rays that enter with the same direction meet in the focal plane.
 
         Args:
-            ray: Incoming ray.
+            ray: Incoming ray at the lens.
 
         Returns:
-            Scalar factor used by the legacy thin-lens model.
+            Direction vector with a length of 1.
         """
-        w = ray.uvw[2]
-        yf = self.f / w
-        y0 = ray.xyz[1]
-        return self.f / np.sqrt((yf - y0) ** 2 + self.f**2)
+        uvw = ray.uvw / abs(ray.uvw[2])
+        uvw[:2] -= (ray.xyz - self.vertex)[:2] / self.f
+        return uvw / np.linalg.norm(uvw)
 
     def draw_zy(self):
         """Draw the thin lens in the ``z-y`` plane."""
-        plt.plot([self.vertex, self.vertex], [-self.diameter / 2, self.diameter / 2], ":r")
+        _, y, z = self.vertex
+        plt.plot([z, z], [y - self.diameter / 2, y + self.diameter / 2], ":r")

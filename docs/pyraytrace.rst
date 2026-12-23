@@ -1,5 +1,16 @@
-.. automodapi:: pyraytrace.pyraytrace
-   :no-inheritance-diagram:
+API for ``pyraytrace`` package
+==============================
 
-.. automodapi:: pyraytrace.pyparaxial
-   :no-inheritance-diagram:
+Paraxial rays in two dimensions
+-------------------------------
+
+.. automodule:: pyraytrace.pyparaxial
+   :members:
+   :show-inheritance:
+
+Exact rays in three dimensions
+------------------------------
+
+.. automodule:: pyraytrace.pyraytrace
+   :members:
+   :show-inheritance:

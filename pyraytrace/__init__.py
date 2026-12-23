@@ -1,9 +1,15 @@
-"""Public package exports for ``pyraytrace``."""
+"""
+Simple ray tracing for learning optics.
 
-__version__ = "0.1.0"
+``pyraytrace.pyparaxial`` has paraxial rays in two dimensions, and ``pyraytrace.pyraytrace``
+has exact rays in three dimensions.  Both have a ``Ray``, ``Plane``, and ``ThinLens``.  The ones
+here are paraxial, so import the module for exact rays.
+"""
+
+__version__ = "0.2.0"
 __author__ = "Scott Prahl"
 __email__ = "scott.prahl@oit.edu"
-__copyright__ = "2023-24, Scott Prahl"
+__copyright__ = "2018-2026, Scott Prahl"
 __license__ = "MIT"
 __url__ = "https://github.com/scottprahl/pyraytrace"
 

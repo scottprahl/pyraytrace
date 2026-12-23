@@ -38,3 +38,13 @@ nbsphinx_allow_errors = False
 html_theme = "sphinx_rtd_theme"
 html_scaled_image_link = False
 html_sourcelink_suffix = ""
+
+
+def _readme_images(_app, _path, _docname, source):
+    """Correct image paths in README.rst, which are relative to the root of the repo."""
+    source[0] = source[0].replace(":: docs/images/", ":: images/")
+
+
+def setup(app):
+    """Connect to Sphinx."""
+    app.connect("include-read", _readme_images)

@@ -102,7 +102,8 @@ class Mirror(ParaxialElement):
         Args:
             z: Axial position of the mirror.
             h: Half-height used when drawing.
-            R: Radius of curvature.
+            R: Radius of curvature, negative for a concave (focusing) mirror.  The
+                reflected ray is unfolded, so it continues toward larger z.
             color: Matplotlib color used when drawing.
         """
         super().__init__(z=z, h=h, color=color)
@@ -319,7 +320,7 @@ class ParaxialSystem:
         """Propagate and draw a paraxial ray through the system.
 
         Args:
-            ray: Input paraxial ray.
+            ray: Paraxial ray just before the first element.
             color: Matplotlib color for the plotted trajectory.
         """
         z_last = None
@@ -327,13 +328,10 @@ class ParaxialSystem:
 
         for e in self.elements:
             if z_last is not None:
-                prop = np.array([[1, e.z - z_last], [0, 1]])
-
-                ynu_next = np.matmul(prop, ynu)
-                plt.plot([z_last, e.z], [ynu[0], ynu_next[0]], color=color)
-
-                ynu_bent = np.matmul(e.ABCD, ynu_next)
-                ynu = np.copy(ynu_bent)
+                y_last = ynu[0]
+                ynu = np.array([[1, e.z - z_last], [0, 1]]) @ ynu
+                plt.plot([z_last, e.z], [y_last, ynu[0]], color=color)
+            ynu = e.ABCD @ ynu
             z_last = e.z
 
     def draw(self):

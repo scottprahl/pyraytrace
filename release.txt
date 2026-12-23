@@ -1,29 +1,51 @@
-# Releasing a new version
+Releasing a new version (X.Y.Z)
 
-# make sure files match up
-  check-manifest
-  
-# versioning
-# edit version in setup.py */__init__.py
-  git commit -m 'update version' setup.py */__init__.py
+# 1. set __version__ in pyraytrace/__init__.py
+
+# 2. make the top entry in CHANGELOG.rst "X.Y.Z (unreleased)"
+#    list any changed results or dropped python versions first
+  git log --oneline $(git describe --tags --abbrev=0)..HEAD
+
+# 3. write version and today's date to CITATION.cff, README.rst, and CHANGELOG.rst
+  make citation
+
+# 4. run all release checks, this also builds the JupyterLite site
+#    new files must be added to git first
+#    release-check fails if the version is not newer than every tag on github
+  make rcheck
+
+# 5. commit so that the tag contains the correct citation
+  git commit -m 'release X.Y.Z' pyraytrace/__init__.py CITATION.cff README.rst CHANGELOG.rst
   git push
 
-# update CHANGELOG.txt  `git shortlog`
-  git commit -m 'update recent changes' CHANGELOG.txt
-  git push
+# 6. make sure that nothing is left uncommitted, then test on linux, macos, and
+#    windows and wait until everything passes
+  git status
+  gh workflow run test.yaml
+  open https://github.com/scottprahl/pyraytrace/actions
 
-# create release tag on github
-  git tag v1.0.1
-  git push origin v1.0.1
+# 7. if today is not the date in CHANGELOG.rst, change the date there by hand and
+#    repeat steps 3 and 5
 
-# upload source to pypi
-  rm -rf dist/*
-  python setup.py sdist
-  python3 -m twine upload dist/*
+# 8. deploy the JupyterLite site that rcheck built
+  make lite-deploy
 
-# test the install by removing local developer version
-# installing, then uninstalling, then restoring developer version
-  conda develop -u .
-  pip install pyraytrace
-  pip uninstall pyraytrace
-  conda develop .
+# 9. create release tag on github, it must match __version__
+  git tag X.Y.Z
+  git push origin X.Y.Z
+
+# 10. publish the release and paste in the notes from CHANGELOG.rst
+#     this starts the upload to pypi, which stops if the tag, version,
+#     changelog, and citation do not agree
+  open "https://github.com/scottprahl/pyraytrace/releases/new?tag=X.Y.Z"
+
+# 11. verify success
+  open https://github.com/scottprahl/pyraytrace/actions
+  open https://pypi.org/project/pyraytrace/
+  open https://app.readthedocs.org/projects/pyraytrace/builds/
+  open "https://zenodo.org/search?q=pyraytrace"
+  open https://scottprahl.github.io/pyraytrace/
+
+# 12. wait for feedstock update, and check that its minimum python and
+#     dependencies match pyproject.toml
+  open https://github.com/conda-forge/pyraytrace-feedstock

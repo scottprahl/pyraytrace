@@ -1,7 +1,4 @@
-pyraytrace
-==========
-
-Basic set of routines for propagating rays in pure Python.
+.. include:: ../README.rst
 
 .. toctree::
    :caption: Example Usage

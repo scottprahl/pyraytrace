@@ -173,3 +173,32 @@ def test_paraxial_system_draw_plots_axis_and_calls_element_draw(monkeypatch):
     assert calls[0][0] == ([-1, 3], [0, 0], "k")
     assert draw_calls["e1"] == 1
     assert draw_calls["e2"] == 1
+
+
+def test_first_element_bends_the_ray(monkeypatch):
+    """A lens at the start of the system is included."""
+    calls = []
+    monkeypatch.setattr(paraxial.plt, "plot", lambda *args, **kwargs: calls.append(args))
+
+    system = paraxial.ParaxialSystem()
+    system.append(paraxial.ThinLens(z=0, f=10))
+    system.append(paraxial.Plane(z=10))
+    system.draw_ray_through_system(paraxial.Ray(y=3, nu=0))
+    assert np.allclose(calls, [([0, 10], [3, 0])])
+
+
+@pytest.mark.parametrize(
+    ("element", "text"),
+    [
+        (paraxial.ParaxialElement(z=1, h=2), "ParaxialElement(z=1.000000, h=2.000000)"),
+        (paraxial.Mirror(z=1, h=2, R=3), "Mirror(z=1.000000, h=2.000000, R=3.000000)"),
+        (paraxial.ThinLens(z=1, h=2, f=3), "ThinLens(z=1.000000, h=2.000000, f=3.000000)"),
+        (paraxial.Plane(z=1, h=2), "Plane(z=1.000000, h=2.000000)"),
+        (paraxial.Aperture(z=1, h=2, D=3), "Aperture(z=1.000000, h=2.000000, D=3.000000)"),
+        (paraxial.Object(z=1, h=2), "Object(z=1.000000, h=2.000000)"),
+    ],
+)
+def test_element_text(element, text):
+    """Each element has its name and values."""
+    assert repr(element) == text
+    assert str(element).startswith(text.split("(", maxsplit=1)[0] + " z=1.000")

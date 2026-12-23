@@ -1,8 +1,6 @@
-# Core package files
+include CHANGELOG.rst
+include CITATION.cff
 include LICENSE.txt
 include README.rst
-include CHANGELOG.txt
-#include CITATION.cff
 
-exclude pyraytrace/jupyter_lite_config.json
-include tests/*.py
+recursive-include tests *.py
