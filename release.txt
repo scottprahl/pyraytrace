@@ -43,7 +43,7 @@ Releasing a new version (X.Y.Z)
   open https://github.com/scottprahl/pyraytrace/actions
   open https://pypi.org/project/pyraytrace2/
   open https://app.readthedocs.org/projects/pyraytrace/builds/
-  open "https://zenodo.org/search?q=pyraytrace"
+  open https://doi.org/10.5281/zenodo.25615824
   open https://scottprahl.github.io/pyraytrace/
 
 # 12. wait for feedstock update, and check that its minimum python and

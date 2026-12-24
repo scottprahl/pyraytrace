@@ -30,8 +30,8 @@
    :target: https://pyraytrace.readthedocs.io
    :alt: Docs
 
-.. |doi-badge| image:: https://img.shields.io/badge/DOI-not%20assigned-4c1
-   :target: https://github.com/scottprahl/pyraytrace/blob/main/CITATION.cff
+.. |doi-badge| image:: https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25615824-4c1
+   :target: https://doi.org/10.5281/zenodo.25615824
    :alt: DOI
 
 .. |lite-badge| image:: https://img.shields.io/badge/try-JupyterLite-4c1.svg
@@ -140,7 +140,7 @@ Citation
 If you use ``pyraytrace`` in academic or technical work, please cite:
 
 Prahl, S. (2026). *pyraytrace: Simple paraxial and three-dimensional ray tracing for learning optics*
-(Version 0.2.0) [Computer software]. https://github.com/scottprahl/pyraytrace
+(Version 0.2.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25615824
 
 BibTeX
 ^^^^^^
@@ -152,8 +152,25 @@ BibTeX
      title   = {{pyraytrace}: Simple paraxial and three-dimensional ray tracing for learning optics},
      year    = {2026},
      version = {0.2.0},
-     url     = {https://github.com/scottprahl/pyraytrace}
+     doi     = {10.5281/zenodo.25615824},
+     url     = {https://github.com/scottprahl/pyraytrace},
+     publisher = {Zenodo}
    }
+
+Citing an earlier version
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The DOI above always resolves to the newest release.  Zenodo also assigns a separate DOI
+to each release.  To cite the version that you used:
+
+1. Find your version with ``print(pyraytrace.__version__)``.
+2. Open the `Zenodo record <https://doi.org/10.5281/zenodo.25615824>`_ and select that
+   version from the list of versions.
+3. In the citation above, replace the version, the year, and the DOI with those shown on
+   that page.
+
+For example, version 0.2.0 was released in 2026 and its DOI is
+`10.5281/zenodo.25615825 <https://doi.org/10.5281/zenodo.25615825>`_.
 
 License
 -------

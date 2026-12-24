@@ -21,3 +21,4 @@ docs/api/
 htmlcov/
 uv.lock
 xrepo/
+recipe.yaml
