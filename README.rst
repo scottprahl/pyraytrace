@@ -6,20 +6,20 @@
    :target: https://github.com/scottprahl/pyraytrace/actions/workflows/test.yaml
    :alt: Coverage
 
-.. |pypi-badge| image:: https://img.shields.io/pypi/v/pyraytrace?color=4c1
-   :target: https://pypi.org/project/pyraytrace/
+.. |pypi-badge| image:: https://img.shields.io/pypi/v/pyraytrace2?color=4c1
+   :target: https://pypi.org/project/pyraytrace2/
    :alt: PyPI
 
-.. |pyversions-badge| image:: https://img.shields.io/pypi/pyversions/pyraytrace?color=4c1
-   :target: https://pypi.org/project/pyraytrace/
+.. |pyversions-badge| image:: https://img.shields.io/pypi/pyversions/pyraytrace2?color=4c1
+   :target: https://pypi.org/project/pyraytrace2/
    :alt: Python versions
 
-.. |conda-badge| image:: https://img.shields.io/conda/vn/conda-forge/pyraytrace?label=conda&color=4c1
-   :target: https://github.com/conda-forge/pyraytrace-feedstock
+.. |conda-badge| image:: https://img.shields.io/conda/vn/conda-forge/pyraytrace2?label=conda&color=4c1
+   :target: https://github.com/conda-forge/pyraytrace2-feedstock
    :alt: Conda
 
-.. |downloads-badge| image:: https://img.shields.io/pypi/dm/pyraytrace?color=4c1
-   :target: https://pypi.org/project/pyraytrace/
+.. |downloads-badge| image:: https://img.shields.io/pypi/dm/pyraytrace2?color=4c1
+   :target: https://pypi.org/project/pyraytrace2/
    :alt: Downloads
 
 .. |license-badge| image:: https://img.shields.io/github/license/scottprahl/pyraytrace?color=4c1
@@ -126,9 +126,13 @@ paraxial, so import from ``pyraytrace.pyraytrace`` for exact rays.
 Installation
 ------------
 
-``pyraytrace`` needs Python 3.11 or later.  Until it is on PyPI, install it from GitHub::
+``pyraytrace`` needs Python 3.11 or later.  Its name on PyPI is ``pyraytrace2``::
 
-    pip install git+https://github.com/scottprahl/pyraytrace.git
+    pip install pyraytrace2
+
+The name to import is still ``pyraytrace``::
+
+    import pyraytrace
 
 Citation
 --------

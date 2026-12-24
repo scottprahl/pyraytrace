@@ -92,6 +92,8 @@ LITE_SKIP_NOTEBOOKS ?=
 # target that uploads a different website, when gh-pages is not a JupyterLite site;
 # lite-deploy then refuses to run, because it would replace that website
 PAGES_TARGET    ?=
+# the name on pypi.org, when it is not the name that is imported
+DIST_NAME       ?= $(PACKAGE)
 # more files and directories for realclean to remove
 REALCLEAN_PATHS ?=
 
@@ -352,7 +354,7 @@ endif
 .PHONY: lite-check
 lite-check: lite-build
 	test -f "$(OUT_DIR)/lab/index.html"
-	test -n "$$(find "$(OUT_DIR)" -iname '$(PACKAGE)-*.whl')"
+	test -n "$$(find "$(OUT_DIR)" -iname '$(DIST_NAME)-*.whl')"
 	for f in "$(STAGE_DIR)"/*.ipynb; do test -f "$(OUT_DIR)/files/$$(basename "$$f")" || exit 1; done
 
 .PHONY: lite-serve
@@ -407,7 +409,7 @@ lite-clean:
 	@$(RMR) "$(STAGE_DIR)"
 	@$(RMR) "$(OUT_ROOT)"
 	@$(RMR) "$(DOIT_DB)"
-	@$(RMR) .cache dist $(PACKAGE).egg-info
+	@$(RMR) .cache dist $(DIST_NAME).egg-info
 
 .PHONY: clean
 clean: lite-clean

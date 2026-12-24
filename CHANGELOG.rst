@@ -3,6 +3,8 @@ Changelog
 
 0.2.0 (2026-12-24)
 ------------------
+* the name on PyPI is ``pyraytrace2``, but the name to import is still ``pyraytrace``
+
 Changed results:
 
 * ``refract()`` follows Snell's law.  The ratio of the indices was upside down, so rays bent the wrong way

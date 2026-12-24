@@ -12,7 +12,7 @@ pyraytrace = ["jupyter_lite_config.json"]
 version = {attr = "pyraytrace.__version__"}
 
 [project]
-name = "pyraytrace"
+name = "pyraytrace2"  # pypi.org refuses pyraytrace, because it is too similar to py-raytrace
 authors = [
     { name = "Scott Prahl", email = "scott.prahl@oit.edu" }
 ]

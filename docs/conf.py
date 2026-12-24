@@ -9,7 +9,7 @@ Uses:
 from importlib.metadata import version as pkg_version
 
 project = "pyraytrace"
-release = pkg_version(project)
+release = pkg_version("pyraytrace2")  # the name on pypi.org
 version = release
 
 root_doc = "index"

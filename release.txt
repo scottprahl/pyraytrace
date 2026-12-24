@@ -41,11 +41,11 @@ Releasing a new version (X.Y.Z)
 
 # 11. verify success
   open https://github.com/scottprahl/pyraytrace/actions
-  open https://pypi.org/project/pyraytrace/
+  open https://pypi.org/project/pyraytrace2/
   open https://app.readthedocs.org/projects/pyraytrace/builds/
   open "https://zenodo.org/search?q=pyraytrace"
   open https://scottprahl.github.io/pyraytrace/
 
 # 12. wait for feedstock update, and check that its minimum python and
 #     dependencies match pyproject.toml
-  open https://github.com/conda-forge/pyraytrace-feedstock
+  open https://github.com/conda-forge/pyraytrace2-feedstock
