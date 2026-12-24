@@ -2,11 +2,11 @@
   "content": [
     {
       "content": null,
-      "created": "2026-12-24T22:33:31.723305Z",
+      "created": "2026-12-24T22:45:57.340136Z",
       "format": null,
       "hash": null,
       "hash_algorithm": null,
-      "last_modified": "2026-12-24T22:33:31.723305Z",
+      "last_modified": "2026-12-24T22:45:57.340136Z",
       "mimetype": "image/png",
       "name": "ball_lens.png",
       "path": "images/ball_lens.png",
@@ -16,11 +16,11 @@
     },
     {
       "content": null,
-      "created": "2026-12-24T22:33:31.723562Z",
+      "created": "2026-12-24T22:45:57.340380Z",
       "format": null,
       "hash": null,
       "hash_algorithm": null,
-      "last_modified": "2026-12-24T22:33:31.723562Z",
+      "last_modified": "2026-12-24T22:45:57.340380Z",
       "mimetype": "image/png",
       "name": "paraxial.png",
       "path": "images/paraxial.png",
@@ -29,11 +29,11 @@
       "writable": true
     }
   ],
-  "created": "2026-12-24T22:33:34.137448Z",
+  "created": "2026-12-24T22:45:59.512286Z",
   "format": "json",
   "hash": null,
   "hash_algorithm": null,
-  "last_modified": "2026-12-24T22:33:34.138132Z",
+  "last_modified": "2026-12-24T22:45:59.512968Z",
   "mimetype": null,
   "name": "images",
   "path": "images",
