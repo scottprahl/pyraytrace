@@ -1,0 +1,57 @@
+{
+  "content": [
+    {
+      "content": null,
+      "created": "2026-12-24T22:33:34.137448Z",
+      "format": null,
+      "hash": null,
+      "hash_algorithm": null,
+      "last_modified": "2026-12-24T22:33:34.138132Z",
+      "mimetype": null,
+      "name": "images",
+      "path": "images",
+      "size": null,
+      "type": "directory",
+      "writable": true
+    },
+    {
+      "content": null,
+      "created": "2026-12-24T22:33:31.570679Z",
+      "format": null,
+      "hash": null,
+      "hash_algorithm": null,
+      "last_modified": "2026-12-24T22:33:31.570679Z",
+      "mimetype": null,
+      "name": "1-raytrace-basics.ipynb",
+      "path": "1-raytrace-basics.ipynb",
+      "size": 8694,
+      "type": "notebook",
+      "writable": true
+    },
+    {
+      "content": null,
+      "created": "2026-12-24T22:33:31.573438Z",
+      "format": null,
+      "hash": null,
+      "hash_algorithm": null,
+      "last_modified": "2026-12-24T22:33:31.573438Z",
+      "mimetype": null,
+      "name": "paraxial-testing.ipynb",
+      "path": "paraxial-testing.ipynb",
+      "size": 5831,
+      "type": "notebook",
+      "writable": true
+    }
+  ],
+  "created": "2026-12-24T22:33:34.136927Z",
+  "format": "json",
+  "hash": null,
+  "hash_algorithm": null,
+  "last_modified": "2026-12-24T22:33:34.138671Z",
+  "mimetype": null,
+  "name": "",
+  "path": "",
+  "size": null,
+  "type": "directory",
+  "writable": true
+}

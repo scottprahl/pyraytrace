@@ -1,0 +1,28 @@
+{
+  "pyraytrace": {
+    "releases": {
+      "0.2.0": [
+        {
+          "comment_text": "",
+          "digests": {
+            "md5": "a36e30e2b0c1b5e4c7f3e1d6314362ba",
+            "sha256": "5ac512a5490ab219a2537c5a8988a8db522a149683c4f9649c116e5ed5e7d89d"
+          },
+          "downloads": -1,
+          "filename": "pyraytrace-0.2.0-py3-none-any.whl",
+          "has_sig": false,
+          "md5_digest": "a36e30e2b0c1b5e4c7f3e1d6314362ba",
+          "packagetype": "bdist_wheel",
+          "python_version": "py3",
+          "requires_python": ">=3.11",
+          "size": 11693,
+          "upload_time": "2026-12-24T22:33:23.980705Z",
+          "upload_time_iso_8601": "2026-12-24T22:33:23.980705Z",
+          "url": "./pyraytrace-0.2.0-py3-none-any.whl",
+          "yanked": false,
+          "yanked_reason": null
+        }
+      ]
+    }
+  }
+}
