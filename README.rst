@@ -57,6 +57,9 @@ code is short and there are no lens catalogs or optimization.  It has two indepe
 * ``pyraytrace.pyraytrace`` traces exact rays in three dimensions using Snell's law.  There are
   planes, spheres, prisms, lenses with two spherical surfaces, and ideal thin lenses.
 
+Seriously consider using my other library `raylens <https://github.com/scottprahl/raylens>`_
+which is much more capable.
+
 Paraxial rays
 -------------
 
