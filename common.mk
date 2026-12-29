@@ -66,6 +66,8 @@ NB_TIMEOUT      ?= 600
 COVERAGE_MIN    ?=
 # pytest options for the coverage target only
 COVERAGE_OPTS   ?=
+# what the coverage badge in the README shows
+BADGE_FILE      := .github/coverage.json
 
 # --- what to lint ---
 BLACK_TARGETS   ?= $(PACKAGE) tests docs .github/scripts
@@ -117,6 +119,7 @@ help:
 	@echo "  lint           - Run all linters and formatting checks"
 	@echo "  test           - Run pytest on python files"
 	@echo "  coverage       - Run unit tests and report coverage"
+	@echo "  badge          - Run coverage and update the badge in the README"
 	@echo "  note-test      - Test all notebooks for errors"
 	@echo "  physverify     - Compare results with independent physics (local only)"
 	@echo ""
@@ -193,6 +196,17 @@ coverage:
 	@$(RUN) coverage html --fail-under=0
 	$(RUN) coverage report $(addprefix --fail-under=,$(COVERAGE_MIN))
 	@echo "HTML report in htmlcov/index.html"
+
+# shields.io draws the coverage badge in the README from this file.  Commit it.
+.PHONY: badge
+badge: coverage
+	@pct=$$($(RUN) coverage report --format=total --fail-under=0) && [ -n "$$pct" ] || exit 1; \
+	if [ "$$pct" -ge 95 ]; then color=4c1; \
+	elif [ "$$pct" -ge 80 ]; then color=yellow; \
+	else color=red; fi; \
+	printf '{"schemaVersion": 1, "label": "coverage", "message": "%s%%", "color": "%s"}\n' \
+	    "$$pct" "$$color" > $(BADGE_FILE); \
+	echo "Coverage badge is $$pct% in $(BADGE_FILE)"
 
 .PHONY: note-test
 note-test:
@@ -286,7 +300,7 @@ release-check:
 # `make <check>`.
 ALL_RCHECKS     := release-check $(LINTS) \
                    manifest-check pyroma-check dist-check \
-                   coverage note-test wheel-test-$(PY_OLDEST) wheel-test-$(PY_VERSION) \
+                   badge note-test wheel-test-$(PY_OLDEST) wheel-test-$(PY_VERSION) \
                    html-check lite-check $(if $(wildcard $(PHYSVERIFY_TESTS)),physverify) \
                    $(EXTRA_RCHECKS)
 RCHECKS         := $(filter-out $(SKIP_RCHECKS),$(ALL_RCHECKS))
